@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Six quick-adjust buttons (+1/-1, +10/-10, +11/-11) over today's total.
+/// Six quick-adjust buttons over today's total.
 /// Tap to log instantly; long-press the total to undo the last tap.
 /// Wrapped in a ScrollView so the watch bezel/clock never permanently clips the total.
 struct ContentView: View {

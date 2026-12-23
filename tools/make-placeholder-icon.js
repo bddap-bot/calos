@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Generates a 1024x1024 placeholder app icon (PNG) for Calos.
-// Pure Node (zlib) — no native image deps. Buddy's real art replaces icon.png.
+// Pure Node (zlib) — no native image deps.
 // Run: node tools/make-placeholder-icon.js Assets.xcassets/AppIcon.appiconset/icon.png
 const zlib = require("zlib");
 const fs = require("fs");
@@ -28,7 +28,6 @@ for (let y = 0; y < S; y++) {
     if (d > 300 && d < 360) { r = g = b = 250; }
     // inner cream disc
     else if (d <= 300) { r = 255; g = 245; b = 224; }
-    // a single red pepperoni-ish dot, off-center (placeholder personality)
     const pd = Math.sqrt((x - cx + 70) ** 2 + (y - cy - 40) ** 2);
     if (pd < 70) { r = 193; g = 57; b = 43; }
     const pd2 = Math.sqrt((x - cx - 90) ** 2 + (y - cy + 80) ** 2);
