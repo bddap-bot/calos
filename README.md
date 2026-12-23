@@ -46,12 +46,13 @@ To set it, **just replace that file** with your image and push. Easiest path:
 open the file on GitHub → **⋯ / Edit / replace** (or drag-drop in the web UI),
 commit.
 
-Use a **1024×1024** PNG with no alpha channel, since Apple rejects
-transparency on app icons. After you push, the `build` workflow regenerates the project
-and recompiles; the icon shows on next install/run.
+Any square image works. On master, the `build` workflow converts it to the
+**1024×1024** PNG without alpha that Apple requires (transparent areas become white)
+and commits the result. Pull once that run finishes, then run from Xcode.
 
 Want a local preview without CI? `node tools/make-placeholder-icon.js path/to/out.png`
-regenerates the placeholder; or just drop your own `icon.png` and open in Xcode.
+regenerates the placeholder; or drop in your own `icon.png`, already
+1024×1024 with no alpha, and open in Xcode.
 
 ## Notes / easy next steps
 - A complication / Smart Stack widget showing today's total would be a WidgetKit

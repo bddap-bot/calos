@@ -20,20 +20,19 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
-      # Whatever image a contributor drops as the app icon, make it valid:
-      # exactly 1024x1024 and with NO alpha channel (Apple rejects alpha on
-      # app icons). sips ships with macOS; bmp round-trip flattens alpha.
+      # Apple rejects app icons with an alpha channel; the JPEG round trip drops it.
+      # A valid icon is left alone: re-encoding would change its bytes and commit it.
       - name: Normalize app icon
         run: |
           ICON="Assets.xcassets/AppIcon.appiconset/icon.png"
-          if [ -f "$ICON" ]; then
-            sips -s format png -z 1024 1024 "$ICON" --out "$ICON"
-            sips -s format bmp "$ICON" --out /tmp/icon.bmp
-            sips -s format png /tmp/icon.bmp --out "$ICON"
-            echo "normalized $ICON:"; sips -g pixelWidth -g pixelHeight -g hasAlpha "$ICON"
-          else
-            echo "no icon.png present, skipping"
+          props() { sips -g format -g pixelWidth -g pixelHeight -g hasAlpha "$ICON" | tail -n +2 | xargs; }
+          VALID="format: png pixelWidth: 1024 pixelHeight: 1024 hasAlpha: no"
+          if [ "$(props)" != "$VALID" ]; then
+            sips -s format jpeg -s formatOptions best -z 1024 1024 "$ICON" --out "$RUNNER_TEMP/icon.jpg"
+            sips -s format png "$RUNNER_TEMP/icon.jpg" --out "$ICON"
           fi
+          props
+          [ "$(props)" = "$VALID" ]
 
       - name: Generate Xcode project
         run: xcodegen generate
@@ -49,17 +48,17 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
-      # Keep the committed .xcodeproj in sync so the repo is clone-open-run
-      # (no local xcodegen step needed). Only on master; [skip ci] avoids a loop.
-      - name: Commit generated project
+      # A clone builds from the committed project and icon with no local step.
+      # Only on master; [skip ci] avoids a loop.
+      - name: Commit project and icon
         if: github.ref == 'refs/heads/master'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -f Calos.xcodeproj
+          git add Calos.xcodeproj Assets.xcassets/AppIcon.appiconset/icon.png
           if git diff --cached --quiet; then
-            echo "no project changes"
+            echo "no changes"
           else
-            git commit -m "CI: regenerate Calos.xcodeproj [skip ci]"
+            git commit -m "CI: update project and icon [skip ci]"
             git push
           fi
